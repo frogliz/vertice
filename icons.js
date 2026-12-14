@@ -44,6 +44,7 @@ const ICONS = {
   restore: "M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4",
   lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z",
   menu: "M4 7h16M4 12h16M4 17h16",
+  users: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6",
 };
 function icon(name, label = "") {
   const path = ICONS[name] || ICONS.more;

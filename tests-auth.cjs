@@ -451,6 +451,17 @@ function setup(initial = null) {
     assert.equal(c.run("Appearance.get().density"), "compact");
     await c.click({ account: "logout" });
   });
+  await test("Link de confirmação do e-mail é reconhecido para mostrar o aviso de sucesso", async () => {
+    const ctx = { URL, URLSearchParams };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(__dirname + "/auth-errors.js", "utf8"), ctx);
+    const A = ctx.AuthErrors;
+    assert.equal(A.confirmation("https://x.com/#access_token=a&type=signup"), "signup");
+    assert.equal(A.confirmation("https://x.com/?type=email_change"), "email_change");
+    assert.equal(A.confirmation("https://x.com/#access_token=a&type=recovery"), null);
+    assert.equal(A.confirmation("https://x.com/#error=access_denied&error_code=otp_expired&type=signup"), null);
+    assert.equal(A.confirmation("https://x.com/"), null);
+  });
   console.log(`${count} verificações de contas passaram.`);
 })().catch((error) => {
   console.error(error);

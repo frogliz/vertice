@@ -57,7 +57,7 @@ O banco copia os dados de todos os usuários duas vezes por dia (6h e 18h de Bra
 
 ## Segurança
 
-Cabeçalhos de segurança em `_headers` (Cloudflare Pages) e `vps/nginx.conf` (servidor próprio). Permissões mínimas do banco em `database/ENDURECER-BANCO.sql`. `guard.js` impede o site de ser embutido em outro (clickjacking). Termos, privacidade e aviso de armazenamento: `privacidade.html` e `aviso.js`. Como publicar: `PUBLICAR.md`.
+Cabeçalhos de segurança em `_headers` (Cloudflare Pages) e `vps/nginx.conf` (servidor próprio). Permissões mínimas do banco em `database/ENDURECER-BANCO.sql` (aplicado em 14/12/2026). Painel de usuários e selo de fundador: `admin.js` e `database/PAINEL-USUARIOS.sql` (aplicado em 14/12/2026); só a conta com `vertice_owner` vê. `guard.js` impede o site de ser embutido em outro (clickjacking). Termos, privacidade e aviso de armazenamento: `privacidade.html` e `aviso.js`. Como publicar: `PUBLICAR.md`.
 
 `config.js` tem apenas a URL e a chave **publicável** do Supabase. Nunca coloque `service_role`, senha do banco ou chave secreta no código. A política de segurança de conteúdo (CSP) está no `index.html` e bloqueia scripts, fontes e conexões de fora, exceto o Supabase do projeto.
 

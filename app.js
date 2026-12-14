@@ -45,6 +45,7 @@ const pages = {
   goals: { title: "Metas", group: 2 },
   wealth: { title: "Reservas", group: 2 },
   shifts: { title: "Plantões", group: 2, owner: true },
+  users: { title: "Usuários", group: 2, owner: true },
   appearance: { title: "Ateliê visual", group: 3 },
   settings: { title: "Configurações", group: 3 },
   help: { title: "Ajuda", group: 3 },
@@ -147,7 +148,7 @@ function render() {
   $("#month").value = month;
   $("#month-label").textContent = mlabel(month);
   $("#title").textContent = view === "shared" ? greeting() : pages[view].title;
-  $("#subtitle").textContent = ["appearance", "help"].includes(view) ? "" : periodText();
+  $("#subtitle").textContent = ["appearance", "help", "users"].includes(view) ? "" : periodText();
   document.body.dataset.view = view;
   renderNav();
   const mainHTML = {
@@ -161,6 +162,7 @@ function render() {
     settings: () => (typeof Account !== "undefined" ? Account.panel() : "") + settingsView(),
     wealth: wealthView,
     help: helpView,
+    users: () => (typeof adminView === "function" ? adminView() : ""),
   }[view]();
   $("#main").innerHTML = mainHTML;
   if (view === "shifts") renderPayPreview();

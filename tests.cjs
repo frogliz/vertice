@@ -194,6 +194,7 @@ function context() {
     c,
   );
   vm.runInContext(fs.readFileSync(__dirname + "/home.js", "utf8"), c);
+  vm.runInContext(fs.readFileSync(__dirname + "/admin.js", "utf8"), c);
   vm.runInContext(fs.readFileSync(__dirname + "/app.js", "utf8"), c);
   return { c, get, document, run: (code) => vm.runInContext(code, c) };
 }
@@ -1205,6 +1206,25 @@ test("Foto do Openverse só é aceita no formato da miniatura oficial", () => {
   assert.ok(F.valid(mk("https://api.openverse.org/v1/images/0f3e9a8c-1111-4222-8333-444455556666/thumb/")));
   assert.ok(!F.valid(mk("https://api.openverse.org/v1/images/../../etc/thumb/")));
   assert.ok(!F.valid(mk("https://api.openverse.org/v1/images/?q=x")));
+});
+test("Painel de usuários só aparece para o dono", () => {
+  const { run, get } = context();
+  run("view='users';render()");
+  assert.equal(run("view"), "shared");
+  assert.ok(!get("#nav").innerHTML.includes('data-view="users"'));
+  run("var Account={canUseShifts:true,saveState:()=>true,adminUsers:()=>new Promise(()=>{})};render()");
+  assert.ok(get("#nav").innerHTML.includes('data-view="users"'));
+});
+test("Painel de usuários mostra datas e escapa nomes, sem valores financeiros", () => {
+  const { run, get } = context();
+  run("var Account={canUseShifts:true,saveState:()=>true,adminUsers:()=>new Promise(()=>{})}");
+  run(`adminCache=[{id:'a',email:'x@y.com',display_name:'<img src=x onerror=alert(1)>',created_at:'2026-10-23T12:00:00Z',confirmed:true,last_sign_in_at:null,last_activity_at:null,founder:true}];view='users';render()`);
+  const html = get("#main").innerHTML;
+  assert.ok(html.includes("&lt;img src=x"));
+  assert.ok(!html.includes("<img src=x"));
+  assert.ok(html.includes("Fundador"));
+  assert.ok(html.includes("23/10/2026"));
+  assert.ok(!html.includes("R$"));
 });
 (async () => {
   for (const t of asyncTests) await t();

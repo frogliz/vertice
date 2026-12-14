@@ -58,5 +58,19 @@
     } catch (e) {}
     return result;
   }
-  root.AuthErrors = { message, callback };
+  // Retorno do link do e-mail: "signup" (confirmar conta), "email_change" ou "invite". Não altera a URL;
+  // o Supabase lê os tokens e limpa o endereço sozinho.
+  function confirmation(href) {
+    try {
+      const url = new URL(href),
+        fragment = new URLSearchParams(url.hash.slice(1)),
+        query = url.searchParams,
+        type = fragment.get("type") || query.get("type") || "";
+      if (fragment.has("error") || fragment.has("error_code") || query.has("error") || query.has("error_code")) return null;
+      return ["signup", "email_change", "invite", "email"].includes(type) ? type : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  root.AuthErrors = { message, callback, confirmation };
 })(typeof window !== "undefined" ? window : globalThis);

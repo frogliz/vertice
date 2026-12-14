@@ -16,7 +16,9 @@ const Account = (() => {
     recovery = false,
     starting = false,
     callbackNotice = null,
-    verifiedOwner = false;
+    confirmedNotice = null,
+    verifiedOwner = false,
+    verifiedFounder = false;
   const node = (s) => document.querySelector(s),
     configured =
       /^https:\/\/[a-z0-9.-]+(?::\d+)?\/?$/i.test(config.supabaseUrl || "") &&
@@ -162,9 +164,13 @@ const Account = (() => {
   async function handleSession(event, session) {
     if (event === "TOKEN_REFRESHED") {
       verifiedOwner = false;
+      verifiedFounder = false;
       try {
         const result = await client.auth.getUser();
-        if (!result.error && result.data.user?.id === user?.id) verifiedOwner = VerticeSecurity.owner(result.data.user);
+        if (!result.error && result.data.user?.id === user?.id) {
+          verifiedOwner = VerticeSecurity.owner(result.data.user);
+          verifiedFounder = verifiedOwner || result.data.user.app_metadata?.vertice_founder === true;
+        }
       } catch (_) {}
       if (ready) render();
       return;
@@ -200,6 +206,7 @@ const Account = (() => {
     const ticket = ++generation;
     if (typeof resetWorkspaceContext === "function") resetWorkspaceContext();
     verifiedOwner = false;
+    verifiedFounder = false;
     store?.stop();
     store = null;
     user = session.user;
@@ -234,11 +241,19 @@ const Account = (() => {
         if (typeof client.auth.getUser === "function") {
           const result = await client.auth.getUser();
           if (ticket !== generation) return;
-          if (!result.error && result.data.user?.id === id) verifiedOwner = VerticeSecurity.owner(result.data.user);
+          if (!result.error && result.data.user?.id === id) {
+            verifiedOwner = VerticeSecurity.owner(result.data.user);
+            verifiedFounder = verifiedOwner || result.data.user.app_metadata?.vertice_founder === true;
+          }
         }
       } catch (_) {}
       if (ticket !== generation) return;
       showApp();
+      if (confirmedNotice) {
+        const kind = confirmedNotice;
+        confirmedNotice = null;
+        showConfirmed(kind);
+      }
     } catch (error) {
       if (ticket !== generation) return;
       next.stop();
@@ -250,6 +265,7 @@ const Account = (() => {
   function enterLocal() {
     if (typeof resetWorkspaceContext === "function") resetWorkspaceContext();
     verifiedOwner = false;
+    verifiedFounder = false;
     generation++;
     store?.stop();
     store = null;
@@ -287,6 +303,7 @@ const Account = (() => {
   async function start() {
     if (starting) return;
     starting = true;
+    confirmedNotice = AuthErrors.confirmation(location.href);
     callbackNotice = AuthErrors.callback(location.href, window.history);
     node("#auth-form").addEventListener("submit", submit);
     if (!configured || !window.supabase?.createClient) {
@@ -310,6 +327,12 @@ const Account = (() => {
       if (error) throw error;
       if (!location.hash.includes("type=recovery")) await handleSession("INITIAL_SESSION", data.session);
       if (callbackNotice && mode === "gate") message(errorText(callbackNotice), true);
+      else if (confirmedNotice && mode === "gate" && !data.session) {
+        // Link aberto em outro aparelho ou sessão não criada: a conta já está confirmada, falta só entrar.
+        setGate("login");
+        message("E-mail confirmado! Sua conta está pronta. Agora é só entrar com seu e-mail e senha.");
+        confirmedNotice = null;
+      }
     } catch (error) {
       setGate("login");
       message(errorText(error), true);
@@ -451,6 +474,7 @@ const Account = (() => {
     store = null;
     user = null;
     verifiedOwner = false;
+    verifiedFounder = false;
     ready = false;
     if (typeof resetWorkspaceContext === "function") resetWorkspaceContext();
     state = blank();
@@ -553,10 +577,45 @@ const Account = (() => {
       else toast(errorText(error));
     }
   }
+  // Cartão de sucesso depois do link de confirmação do e-mail.
+  function showConfirmed(kind) {
+    if (typeof document.createElement !== "function") return;
+    node(".confirm-card")?.remove();
+    // <dialog> aberto por último fica por cima da escolha de visual da primeira entrada.
+    const box = document.createElement("dialog");
+    box.className = "confirm-card";
+    box.setAttribute("aria-labelledby", "confirm-title");
+    const title = kind === "email_change" ? "E-mail atualizado!" : "E-mail confirmado!";
+    const text =
+      kind === "email_change"
+        ? "Seu novo e-mail já está valendo para entrar no Vértice."
+        : "Sua conta do Vértice está pronta. O que você registrar fica salvo online e aparece em qualquer aparelho.";
+    box.innerHTML = `<div class="confirm-inner"><span class="confirm-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2 id="confirm-title">${safe(title)}</h2><p>${safe(text)}</p><button type="button" class="btn primary">Começar</button></div>`;
+    const close = () => {
+      if (box.open) box.close();
+      box.remove();
+    };
+    box.querySelector("button").addEventListener("click", close);
+    box.addEventListener("cancel", close);
+    box.addEventListener("click", (e) => {
+      if (e.target === box) close();
+    });
+    document.body.appendChild(box);
+    if (typeof box.showModal === "function") box.showModal();
+    else box.setAttribute("open", "");
+    box.querySelector("button").focus();
+  }
+  // Painel de usuários: só o dono. O servidor confere de novo a permissão antes de devolver qualquer dado.
+  async function adminUsers() {
+    if (!(mode === "cloud" && ready && verifiedOwner && client)) throw new Error("VERTICE_NOT_OWNER");
+    const { data, error } = await client.rpc("vertice_admin_users");
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  }
   function panel() {
     const cloud = mode === "cloud" && user;
     const name = cloud ? String(user.user_metadata?.display_name || user.email?.split("@")[0] || "Minha conta").slice(0, 60) : "";
-    return `<article class="panel account-card"><div class="account-id"><span class="avatar lg" data-me-avatar>${cloud ? safe(name.slice(0, 2).toUpperCase()) : "EU"}</span><div><h3>${cloud ? safe(name) : "Você está sem conta"}</h3><p class="muted">${cloud ? safe(user.email) : "Os dados ficam só neste navegador. Com uma conta, ficam salvos online e aparecem em qualquer aparelho."}</p></div></div><div class="row-actions">${cloud ? '<button class="btn" data-account="sync">Sincronizar agora</button><button class="btn ghost" data-account="import-local">Trazer dados do modo sem conta</button><button class="btn ghost" data-account="logout">Sair da conta</button><button class="btn ghost" data-account="logout-all">Sair de todos os aparelhos</button>' : '<button class="btn primary" data-account="open">Entrar ou criar conta</button>'}</div></article>`;
+    return `<article class="panel account-card"><div class="account-id"><span class="avatar lg" data-me-avatar>${cloud ? safe(name.slice(0, 2).toUpperCase()) : "EU"}</span><div><h3>${cloud ? safe(name) : "Você está sem conta"}${cloud && verifiedFounder ? ' <span class="founder-badge">Fundador</span>' : ""}</h3><p class="muted">${cloud ? safe(user.email) : "Os dados ficam só neste navegador. Com uma conta, ficam salvos online e aparecem em qualquer aparelho."}</p></div></div><div class="row-actions">${cloud ? '<button class="btn" data-account="sync">Sincronizar agora</button><button class="btn ghost" data-account="import-local">Trazer dados do modo sem conta</button><button class="btn ghost" data-account="logout">Sair da conta</button><button class="btn ghost" data-account="logout-all">Sair de todos os aparelhos</button>' : '<button class="btn primary" data-account="open">Entrar ou criar conta</button>'}</div></article>`;
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.("[data-account],[data-auth-view]");
@@ -596,6 +655,10 @@ const Account = (() => {
       return mode === "cloud" && user
         ? String(user.user_metadata?.display_name || user.email?.split("@")[0] || "").slice(0, 60)
         : "";
+    },
+    adminUsers,
+    get isFounder() {
+      return mode === "cloud" && ready && verifiedFounder;
     },
     get canUseShifts() {
       return mode === "cloud" && ready && verifiedOwner;
