@@ -20,7 +20,7 @@ Painel do projeto `kdngcqztmimqzwckwzje`:
 - **Authentication > Rate Limits**: deixe os limites padrão ligados (protegem contra criação de contas em massa).
 
 ## 4. Trocar o endereço no código
-Em `index.html`, troque `https://frogliz.github.io/vertice/` (og:url e og:image) pelo seu domínio. Em `privacidade.html`, preencha o e-mail de contato e o CNPJ do MEI.
+Em `index.html`, troque `https://frogliz.github.io/vertice/` (og:url e og:image) pelo seu domínio. E-mail de contato e CNPJ já estão em `privacidade.html`.
 
 ## Mudar para VPS depois
 A pasta `dist/` é o site inteiro. Num VPS: instale Nginx, copie `dist/` para `/var/www/vertice`, use `vps/nginx.conf` e rode o certbot para o HTTPS. O banco continua no Supabase, então nenhum dado precisa ser migrado. Migrar o banco para o VPS é uma etapa separada, com backup verificado antes.
