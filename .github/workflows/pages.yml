@@ -28,6 +28,7 @@ jobs:
           node tests-theme.cjs
           node tests-cloud.cjs
           node tests-auth.cjs
+          node tests-security.cjs
       - name: Preparar arquivos estáticos
         run: node build-web.cjs
       - uses: actions/configure-pages@v5

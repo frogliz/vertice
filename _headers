@@ -1,6 +1,17 @@
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://kdngcqztmimqzwckwzje.supabase.co wss://kdngcqztmimqzwckwzje.supabase.co https://pt.wikipedia.org https://en.wikipedia.org https://commons.wikimedia.org https://api.openverse.org; img-src 'self' data: blob: https://gravatar.com https://*.gravatar.com https://upload.wikimedia.org https://api.openverse.org; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://kdngcqztmimqzwckwzje.supabase.co wss://kdngcqztmimqzwckwzje.supabase.co https://pt.wikipedia.org https://en.wikipedia.org https://commons.wikimedia.org https://api.openverse.org; img-src 'self' data: blob: https://gravatar.com https://*.gravatar.com https://upload.wikimedia.org https://api.openverse.org; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: no-cache
+/mona-sans.woff2
+  Cache-Control: public, max-age=31536000, immutable

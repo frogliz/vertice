@@ -5387,3 +5387,56 @@ button.inst:active {
     margin: 0;
   }
 }
+
+/* Termos e aviso de armazenamento (LGPD) */
+.auth-legal {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.auth-legal a,
+.foot a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.storage-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(560px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.storage-notice p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.storage-notice a {
+  color: var(--accent-readable);
+  font-weight: 600;
+}
+.storage-notice .btn {
+  flex: none;
+}
+@media (max-width: 760px) {
+  .storage-notice {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
